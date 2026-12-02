@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PERMITPULSE — Micro-Compliance & License Renewal Architecture</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans (Grotesque Editorial) & JetBrains Mono (Swiss Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. EDITABLE CORE PALETTE & EDITORIAL THEME TOKENS
+       Swap the 5 core hex codes below to instantly re-theme the entire site.
+       ========================================================================== */
+    :root {
+      /* Core User Palette */
+      --palette-emerald: #54A463;
+      --palette-coral:   #D85E4C;
+      --palette-mist:    #E6E6E6;
+      --palette-sky:     #5DA8CB;
+      --palette-obsidian:#01110A;
+
+      /* Light Mode Editorial Surfaces & Pastel Derivations */
+      --bg-canvas:       #F9F9F8;
+      --bg-surface:      #FFFFFF;
+      --bg-subtle:       #F2F2F0;
+      --text-primary:    var(--palette-obsidian);
+      --text-secondary:  #3D4A44;
+      --text-muted:      #6B7771;
+      --border-hairline: var(--palette-mist);
+      --border-strong:   rgba(1, 17, 10, 0.22);
+
+      /* Soft Editorial Pastels (Derived from Core Palette) */
+      --pastel-emerald:  #EAF5EC;
+      --pastel-coral:    #FCECE9;
+      --pastel-sky:      #EAF4F9;
+      --pastel-neutral:  #EFEFED;
+    }
+
+    html.dark {
+      /* Dark Mode Editorial Canvas & Deep Botanical Obsidian Surfaces */
+      --bg-canvas:       var(--palette-obsidian);
+      --bg-surface:      #061B12;
+      --bg-subtle:       #0B261A;
+      --text-primary:    #F4F6F5;
+      --text-secondary:  #B8C4BE;
+      --text-muted:      #7B8E85;
+      --border-hairline: rgba(230, 230, 230, 0.14);
+      --border-strong:   rgba(230, 230, 230, 0.28);
+
+      /* Balanced Translucent Pastels for Dark Mode */
+      --pastel-emerald:  rgba(84, 164, 99, 0.16);
+      --pastel-coral:    rgba(216, 94, 76, 0.16);
+      --pastel-sky:      rgba(93, 168, 203, 0.16);
+      --pastel-neutral:  rgba(230, 230, 230, 0.08);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL SWISS GRID & ARCHITECTURAL FENESTRATION STYLES
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Architectural Monstera-Inspired Fenestration (Geometric Cutouts & Slotted Rhythm) */
+    .fenestrated-card {
+      position: relative;
+      border-radius: 28px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .fenestrated-cutout-tr {
+      border-top-right-radius: 72px;
+      border-bottom-left-radius: 44px;
+      border-top-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+
+    .fenestrated-cutout-tl {
+      border-top-left-radius: 72px;
+      border-bottom-right-radius: 44px;
+      border-top-right-radius: 16px;
+      border-bottom-left-radius: 16px;
+    }
+
+    /* Slotted pill perforation rhythm (abstract structural fenestration without literal leaves) */
+    .slot-pill {
+      display: inline-block;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Swiss Hairline Dividers */
+    .swiss-border-b { border-bottom: 1px solid var(--border-hairline); }
+    .swiss-border-t { border-top: 1px solid var(--border-hairline); }
+    .swiss-border-r { border-right: 1px solid var(--border-hairline); }
+    .swiss-border-l { border-left: 1px solid var(--border-hairline); }
+    .swiss-border   { border: 1px solid var(--border-hairline); }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-hairline);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--palette-emerald);
+      border: 3px solid var(--bg-surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* View Transitions */
+    .view-panel {
+      animation: fadeSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-[#54A463] selection:text-white">
+
+  <!-- ========================================================================
+       PERSISTENT TOP EDITORIAL NAVIGATION BAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md swiss-border-b" style="background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Wordmark -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center border transition-transform group-hover:scale-105"
+             style="background-color: var(--pastel-emerald); border-color: var(--palette-emerald);">
+          <!-- Geometric Fenestrated Emblem (Non-literal abstract grid slots) -->
+          <div class="grid grid-cols-2 gap-1 w-4 h-4">
+            <span class="rounded-full" style="background-color: var(--palette-emerald);"></span>
+            <span class="rounded-sm" style="background-color: var(--palette-sky);"></span>
+            <span class="rounded-sm" style="background-color: var(--palette-coral);"></span>
+            <span class="rounded-full border" style="border-color: var(--text-primary);"></span>
+          </div>
+        </div>
+        <div>
+          <span class="font-extrabold tracking-tight text-lg block leading-none">PERMITPULSE</span>
+          <span class="font-mono text-[10px] tracking-widest uppercase block mt-1" style="color: var(--text-muted);">SYS // INDEX 00</span>
+        </div>
+      </button>
+
+      <!-- Desktop Anchor Links (Visible on Home View) -->
+      <nav id="desktop-nav-links" class="hidden md:flex items-center gap-8 text-sm font-medium" style="color: var(--text-secondary);">
+        <a href="#risk-calculator" onclick="navigateTo('home', 'risk-calculator')" class="hover:opacity-70 transition-opacity flex items-center gap-1.5">
+          <span class="font-mono text-[11px]" style="color: var(--palette-coral);">01</span> Risk Index
+        </a>
+        <a href="#architecture" onclick="navigateTo('home', 'architecture')" class="hover:opacity-70 transition-opacity flex items-center gap-1.5">
+          <span class="font-mono text-[11px]" style="color: var(--palette-emerald);">02</span> Architecture
+        </a>
+        <a href="#pricing" onclick="navigateTo('home', 'pricing')" class="hover:opacity-70 transition-opacity flex items-center gap-1.5">
+          <span class="font-mono text-[11px]" style="color: var(--palette-sky);">03</span> Tiers
+        </a>
+      </nav>
+
+      <!-- Utility Controls: Theme Toggle + Auth Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Light / Dark Mode Switch -->
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+                class="p-2.5 rounded-full swiss-border hover:opacity-80 flex items-center gap-2 text-xs font-mono"
+                style="background-color: var(--bg-surface); color: var(--text-primary);">
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label" class="hidden sm:inline uppercase tracking-wider text-[11px]">Light</span>
+        </button>
+
+        <!-- Log In Trigger -->
+        <button onclick="navigateTo('login')"
+                class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold swiss-border hover:opacity-80"
+                style="background-color: var(--bg-surface); color: var(--text-primary);">
+          Log In
+        </button>
+
+        <!-- Primary CTA -->
+        <button onclick="navigateTo('signup')"
+                class="px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-opacity"
+                style="background-color: var(--palette-emerald);">
+          Start Free
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       VIEW 1: MAIN FRONTPAGE (EDITORIAL SWISS LANDING PAGE)
+       ======================================================================== -->
+  <main id="view-home" class="view-panel">
+    
+    <!-- HERO SECTION: Asymmetric Swiss Split Grid -->
+    <section class="swiss-border-b">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12">
+        
+        <!-- Left Column: Editorial Headline & Value Prop (7 Cols) -->
+        <div class="lg:col-span-7 px-4 sm:px-8 py-14 sm:py-20 lg:py-24 lg:swiss-border-r flex flex-col justify-between">
+          <div>
+            <!-- Editorial Eyebrow Pill -->
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full mb-8 swiss-border"
+                 style="background-color: var(--pastel-emerald);">
+              <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+              <span class="font-mono text-xs uppercase tracking-widest font-medium" style="color: var(--text-primary);">
+                Automated Regulatory Ledger
+              </span>
+            </div>
+
+            <!-- Oversized Swiss Grotesque Display Title -->
+            <h1 class="text-4xl sm:text-6xl xl:text-[68px] font-extrabold tracking-tight leading-[1.03] mb-7">
+              Zero missed renewals.
+              <span class="block mt-1" style="color: var(--palette-emerald);">Zero avoidable fines.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg leading-relaxed max-w-xl mb-10" style="color: var(--text-secondary);">
+              A web-hosted compliance control plane built for independent dental clinics, cosmetology salons, and mobile food operators. Centralize staff credentials, automate escalating alerts, and export audit-ready packets in seconds.
+            </p>
+
+            <!-- Hero Action Row -->
+            <div class="flex flex-wrap items-center gap-4">
+              <button onclick="navigateTo('signup')"
+                      class="px-7 py-4 rounded-full text-sm font-bold text-white flex items-center gap-3 hover:opacity-95 transition-opacity"
+                      style="background-color: var(--palette-emerald);">
+                <span>Initialize Workspace</span>
+                <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-black/15">14D FREE</span>
+              </button>
+
+              <a href="#risk-calculator"
+                 class="px-7 py-4 rounded-full text-sm font-semibold swiss-border hover:opacity-80"
+                 style="background-color: var(--bg-surface); color: var(--text-primary);">
+                Calculate Fine Exposure ↓
+              </a>
+            </div>
+          </div>
+
+          <!-- Bottom Metadata Bar -->
+          <div class="grid grid-cols-3 gap-4 pt-12 mt-14 swiss-border-t">
+            <div>
+              <span class="font-mono text-[11px] uppercase block" style="color: var(--text-muted);">Alert Cadence</span>
+              <span class="font-bold text-lg sm:text-xl mt-0.5 block">90 / 60 / 30d</span>
+            </div>
+            <div>
+              <span class="font-mono text-[11px] uppercase block" style="color: var(--text-muted);">Vault Encryption</span>
+              <span class="font-bold text-lg sm:text-xl mt-0.5 block">AES-256-GCM</span>
+            </div>
+            <div>
+              <span class="font-mono text-[11px] uppercase block" style="color: var(--text-muted);">Audit Export</span>
+              <span class="font-bold text-lg sm:text-xl mt-0.5 block">1-Click PDF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Architectural Fenestrated Live Status Specimen (5 Cols) -->
+        <div class="lg:col-span-5 p-6 sm:p-10 lg:p-12 flex flex-col justify-center" style="background-color: var(--bg-subtle);">
+          
+          <!-- Fenestrated Architectural Container (Monstera-inspired cutouts & slotted rhythm) -->
+          <div class="fenestrated-card fenestrated-cutout-tr p-6 sm:p-8 shadow-sm">
+            
+            <!-- Structural Slotted Top Perforations -->
+            <div class="flex items-center justify-between mb-6 pb-5 swiss-border-b">
+              <div class="flex items-center gap-2">
+                <span class="slot-pill w-10" style="background-color: var(--pastel-emerald);"></span>
+                <span class="slot-pill w-5" style="background-color: var(--pastel-sky);"></span>
+                <span class="slot-pill w-3" style="background-color: var(--pastel-coral);"></span>
+              </div>
+              <span class="font-mono text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">
+                LIVE AUDIT MATRIX
+              </span>
+            </div>
+
+            <!-- Interactive Vertical Switcher Pills inside Preview -->
+            <div class="flex gap-1.5 p-1 rounded-full mb-6 swiss-border" style="background-color: var(--bg-canvas);">
+              <button onclick="switchSpecimen('dental')" id="spec-btn-dental"
+                      class="flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all"
+                      style="background-color: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.06);">
+                Dental
+              </button>
+              <button onclick="switchSpecimen('salon')" id="spec-btn-salon"
+                      class="flex-1 py-1.5 px-3 rounded-full text-xs font-medium transition-all"
+                      style="color: var(--text-muted);">
+                Salon
+              </button>
+              <button onclick="switchSpecimen('food')" id="spec-btn-food"
+                      class="flex-1 py-1.5 px-3 rounded-full text-xs font-medium transition-all"
+                      style="color: var(--text-muted);">
+                Mobile Food
+              </button>
+            </div>
+
+            <!-- Dynamic Compliance Rows -->
+            <div id="specimen-list" class="space-y-3.5">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Bottom Fenestrated Summary Bar -->
+            <div class="mt-6 pt-5 swiss-border-t flex items-center justify-between">
+              <div>
+                <span class="font-mono text-[10px] uppercase block" style="color: var(--text-muted);">INSPECTION READINESS</span>
+                <span id="specimen-score" class="font-extrabold text-xl" style="color: var(--palette-emerald);">98.4% VERIFIED</span>
+              </div>
+              <button onclick="navigateTo('login')"
+                      class="px-4 py-2 rounded-full font-mono text-xs font-medium swiss-border hover:opacity-80"
+                      style="background-color: var(--pastel-sky); color: var(--text-primary);">
+                Inspect Vault →
+              </button>
+            </div>
+          </div>
+
+          <!-- Editorial Caption Below Card -->
+          <p class="font-mono text-[11px] mt-4 text-right" style="color: var(--text-muted);">
+            FIG 00.1 — MULTI-TENANT ROW-LEVEL ISOLATED LEDGER
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 01: INTERACTIVE COMPLIANCE RISK & FINE CALCULATOR
+         ====================================================================== -->
+    <section id="risk-calculator" class="swiss-border-b py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        
+        <!-- Section Header -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-12 swiss-border-b items-end">
+          <div class="md:col-span-3">
+            <span class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full inline-block"
+                  style="background-color: var(--pastel-coral); color: var(--palette-coral);">
+              SECTION // 01
+            </span>
+          </div>
+          <div class="md:col-span-9">
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">
+              Compliance Risk &amp; Exposure Index
+            </h2>
+            <p class="mt-3 text-base max-w-2xl" style="color: var(--text-secondary);">
+              Model your annual municipal fine exposure and administrative hours lost to manual spreadsheet tracking.
+            </p>
+          </div>
+        </div>
+
+        <!-- Calculator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-12">
+          
+          <!-- Left Controls (7 Cols) -->
+          <div class="lg:col-span-7 fenestrated-card p-6 sm:p-10 space-y-8">
+            
+            <!-- Vertical Selector -->
+            <div>
+              <label class="font-mono text-xs uppercase tracking-wider block mb-3" style="color: var(--text-muted);">
+                01. Select Regulated Industry Vertical
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button onclick="setCalcVertical('dental')" id="calc-v-dental"
+                        class="p-4 rounded-2xl text-left swiss-border transition-all"
+                        style="background-color: var(--pastel-emerald); border-color: var(--palette-emerald);">
+                  <span class="font-mono text-[11px] block" style="color: var(--palette-emerald);">CLINICAL</span>
+                  <span class="font-bold text-sm mt-1 block">Dental Practice</span>
+                </button>
+                <button onclick="setCalcVertical('salon')" id="calc-v-salon"
+                        class="p-4 rounded-2xl text-left swiss-border transition-all"
+                        style="background-color: var(--bg-canvas);">
+                  <span class="font-mono text-[11px] block" style="color: var(--text-muted);">PERSONAL CARE</span>
+                  <span class="font-bold text-sm mt-1 block">Cosmetology Salon</span>
+                </button>
+                <button onclick="setCalcVertical('food')" id="calc-v-food"
+                        class="p-4 rounded-2xl text-left swiss-border transition-all"
+                        style="background-color: var(--bg-canvas);">
+                  <span class="font-mono text-[11px] block" style="color: var(--text-muted);">HOSPITALITY</span>
+                  <span class="font-bold text-sm mt-1 block">Mobile Food Vendor</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Staff Count Slider -->
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <label for="staff-slider" class="font-mono text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+                  02. Licensed Staff Members
+                </label>
+                <span id="staff-count-display" class="font-mono font-bold text-base px-3 py-1 rounded-full"
+                      style="background-color: var(--pastel-sky); color: var(--text-primary);">
+                  8 Staff
+                </span>
+              </div>
+              <input id="staff-slider" type="range" min="1" max="40" value="8" oninput="updateCalculator()" />
+              <div class="flex justify-between font-mono text-[11px] mt-2" style="color: var(--text-muted);">
+                <span>1 Solo</span>
+                <span>20 Multi-Chair</span>
+                <span>40 Multi-Site</span>
+              </div>
+            </div>
+
+            <!-- Facility Permits Slider -->
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <label for="permit-slider" class="font-mono text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+                  03. Facility &amp; Municipal Permits
+                </label>
+                <span id="permit-count-display" class="font-mono font-bold text-base px-3 py-1 rounded-full"
+                      style="background-color: var(--pastel-emerald); color: var(--text-primary);">
+                  6 Permits
+                </span>
+              </div>
+              <input id="permit-slider" type="range" min="2" max="30" value="6" oninput="updateCalculator()" />
+              <div class="flex justify-between font-mono text-[11px] mt-2" style="color: var(--text-muted);">
+                <span>2 Basic</span>
+                <span>15 Regional</span>
+                <span>30 Complex</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Output Sheet (5 Cols) -->
+          <div class="lg:col-span-5 fenestrated-card fenestrated-cutout-tl p-6 sm:p-10 flex flex-col justify-between"
+               style="background-color: var(--pastel-coral);">
+            <div>
+              <div class="flex items-center justify-between pb-4 swiss-border-b">
+                <span class="font-mono text-xs uppercase tracking-widest font-semibold" style="color: var(--palette-coral);">
+                  ESTIMATED ANNUAL EXPOSURE
+                </span>
+                <span class="slot-pill w-12"></span>
+              </div>
+
+              <div class="my-8">
+                <span class="font-mono text-xs uppercase block" style="color: var(--text-secondary);">Potential Lapsed-License Fine Risk</span>
+                <div id="calc-fine-output" class="text-5xl sm:text-6xl font-extrabold tracking-tight mt-2" style="color: var(--text-primary);">
+                  $4,850
+                </div>
+                <p id="calc-fine-note" class="text-xs mt-2 leading-relaxed" style="color: var(--text-secondary);">
+                  Based on average state dental board late penalties, X-ray permit lapses, and forced chair downtime.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 pt-6 swiss-border-t">
+                <div class="p-4 rounded-2xl" style="background-color: var(--bg-surface);">
+                  <span class="font-mono text-[10px] uppercase block" style="color: var(--text-muted);">Admin Hours Saved</span>
+                  <span id="calc-hours-output" class="font-extrabold text-2xl mt-1 block" style="color: var(--palette-emerald);">54 hrs/yr</span>
+                </div>
+                <div class="p-4 rounded-2xl" style="background-color: var(--bg-surface);">
+                  <span class="font-mono text-[10px] uppercase block" style="color: var(--text-muted);">Recommended Tier</span>
+                  <span id="calc-tier-output" class="font-extrabold text-xl mt-1 block" style="color: var(--palette-sky);">Multi-Staff</span>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="navigateTo('signup')"
+                    class="mt-8 w-full py-4 rounded-full text-sm font-bold text-white hover:opacity-95 transition-opacity"
+                    style="background-color: var(--palette-obsidian);">
+              Eliminate Exposure — Start Free Trial →
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 02: CORE ARCHITECTURE & FEATURES (ASYMMETRIC SWISS GRID)
+         ====================================================================== -->
+    <section id="architecture" class="swiss-border-b py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        
+        <!-- Section Header -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-12 swiss-border-b items-end">
+          <div class="md:col-span-3">
+            <span class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full inline-block"
+                  style="background-color: var(--pastel-emerald); color: var(--palette-emerald);">
+              SECTION // 02
+            </span>
+          </div>
+          <div class="md:col-span-9">
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">
+              Zero-Trust Web Architecture
+            </h2>
+            <p class="mt-3 text-base max-w-2xl" style="color: var(--text-secondary);">
+              Engineered as a browser-native system with strict database row isolation, encrypted document vaults, and automated cron triggers.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Fenestrated Architectural Blocks -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+          
+          <!-- Block 01 -->
+          <article class="fenestrated-card p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-8">
+                <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-mono font-bold text-sm"
+                      style="background-color: var(--pastel-emerald); color: var(--palette-emerald);">
+                  01
+                </span>
+                <div class="flex gap-1.5">
+                  <span class="slot-pill w-8" style="background-color: var(--pastel-emerald);"></span>
+                  <span class="slot-pill w-3"></span>
+                </div>
+              </div>
+              <h3 class="text-xl font-extrabold tracking-tight mb-3">
+                Escalating 90 / 60 / 30-Day Alerts
+              </h3>
+              <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                Signed background workers evaluate expiration windows every 24 hours, dispatching automated email and SMS notifications directly to staff and clinic managers with direct state renewal links.
+              </p>
+            </div>
+            <div class="mt-8 pt-4 swiss-border-t flex items-center justify-between font-mono text-xs" style="color: var(--text-muted);">
+              <span>CRON // VERIFIED</span>
+              <span style="color: var(--palette-emerald);">● ACTIVE</span>
+            </div>
+          </article>
+
+          <!-- Block 02 -->
+          <article class="fenestrated-card fenestrated-cutout-tr p-8 flex flex-col justify-between" style="background-color: var(--pastel-sky);">
+            <div>
+              <div class="flex items-center justify-between mb-8">
+                <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-mono font-bold text-sm"
+                      style="background-color: var(--bg-surface); color: var(--palette-sky);">
+                  02
+                </span>
+                <div class="flex gap-1.5">
+                  <span class="slot-pill w-10"></span>
+                  <span class="slot-pill w-4"></span>
+                </div>
+              </div>
+              <h3 class="text-xl font-extrabold tracking-tight mb-3">
+                Encrypted Document Vault
+              </h3>
+              <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                Scanned certificates and municipal permits reside in private AES-256 object buckets. Files are never publicly indexed and render exclusively via 60-second cryptographic pre-signed URLs.
+              </p>
+            </div>
+            <div class="mt-8 pt-4 swiss-border-t flex items-center justify-between font-mono text-xs" style="color: var(--text-muted);">
+              <span>RLS // TENANT LOCK</span>
+              <span style="color: var(--palette-sky);">● ISOLATED</span>
+            </div>
+          </article>
+
+          <!-- Block 03 -->
+          <article class="fenestrated-card p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-8">
+                <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-mono font-bold text-sm"
+                      style="background-color: var(--pastel-coral); color: var(--palette-coral);">
+                  03
+                </span>
+                <div class="flex gap-1.5">
+                  <span class="slot-pill w-6" style="background-color: var(--pastel-coral);"></span>
+                  <span class="slot-pill w-6"></span>
+                </div>
+              </div>
+              <h3 class="text-xl font-extrabold tracking-tight mb-3">
+                1-Click Audit-Ready Packets
+              </h3>
+              <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                When a health inspector or state board auditor arrives unannounced, compile all active staff credentials, timestamps, and immutable audit logs into a single stamped PDF binder.
+              </p>
+            </div>
+            <div class="mt-8 pt-4 swiss-border-t flex items-center justify-between font-mono text-xs" style="color: var(--text-muted);">
+              <span>PDF // IMMUTABLE LOG</span>
+              <span style="color: var(--palette-coral);">● READY</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 03: TRANSPARENT TIERED PRICING TABLE
+         ====================================================================== -->
+    <section id="pricing" class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        
+        <!-- Section Header -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-12 swiss-border-b items-end">
+          <div class="md:col-span-3">
+            <span class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full inline-block"
+                  style="background-color: var(--pastel-sky); color: var(--palette-sky);">
+              SECTION // 03
+            </span>
+          </div>
+          <div class="md:col-span-9">
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">
+              Predictable Operational Tiers
+            </h2>
+            <p class="mt-3 text-base max-w-2xl" style="color: var(--text-secondary);">
+              Fraction of the cost of a single municipal late fee. Cancel or export your entire encrypted vault at any time.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Pricing Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-12">
+          
+          <!-- Tier 1: Solo -->
+          <div class="fenestrated-card p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase tracking-wider" style="color: var(--text-muted);">TIER 01 // SINGLE-SITE</span>
+                <span class="slot-pill w-8"></span>
+              </div>
+              <h3 class="text-2xl font-extrabold mt-4">Solo Practitioner</h3>
+              <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                For independent practitioners, single-chair studios, or single food trucks.
+              </p>
+              <div class="my-8 pb-6 swiss-border-b flex items-baseline gap-2">
+                <span class="text-5xl font-extrabold tracking-tight">$49</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">/ MONTH</span>
+              </div>
+              <ul class="space-y-3.5 text-sm" style="color: var(--text-secondary);">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  Up to 10 tracked licenses &amp; permits
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  Automated 90/60/30-day email alerts
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  AES-256 encrypted PDF document vault
+                </li>
+              </ul>
+            </div>
+            <button onclick="navigateTo('signup', 'Solo Practitioner ($49/mo)')"
+                    class="mt-10 w-full py-3.5 rounded-full text-sm font-bold swiss-border hover:opacity-80"
+                    style="background-color: var(--bg-subtle); color: var(--text-primary);">
+              Select Solo Tier
+            </button>
+          </div>
+
+          <!-- Tier 2: Multi-Staff (Featured Pastel Mint) -->
+          <div class="fenestrated-card fenestrated-cutout-tr p-8 flex flex-col justify-between shadow-sm"
+               style="background-color: var(--pastel-emerald); border-color: var(--palette-emerald);">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--palette-emerald);">TIER 02 // MOST POPULAR</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold text-white" style="background-color: var(--palette-emerald);">RECOMMENDED</span>
+              </div>
+              <h3 class="text-2xl font-extrabold mt-4">Multi-Staff Clinic</h3>
+              <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                For growing dental clinics, full-service salons, and multi-vehicle fleets.
+              </p>
+              <div class="my-8 pb-6 swiss-border-b flex items-baseline gap-2">
+                <span class="text-5xl font-extrabold tracking-tight">$129</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">/ MONTH</span>
+              </div>
+              <ul class="space-y-3.5 text-sm" style="color: var(--text-primary);">
+                <li class="flex items-center gap-2.5 font-medium">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  Up to 50 tracked staff &amp; facility items
+                </li>
+                <li class="flex items-center gap-2.5 font-medium">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  Direct SMS + Email reminders to staff
+                </li>
+                <li class="flex items-center gap-2.5 font-medium">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  One-click stamped Audit PDF exports
+                </li>
+                <li class="flex items-center gap-2.5 font-medium">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-emerald);"></span>
+                  Staff self-upload portal with manager approval
+                </li>
+              </ul>
+            </div>
+            <button onclick="navigateTo('signup', 'Multi-Staff Clinic ($129/mo)')"
+                    class="mt-10 w-full py-3.5 rounded-full text-sm font-bold text-white hover:opacity-95"
+                    style="background-color: var(--palette-emerald);">
+              Start Multi-Staff Trial
+            </button>
+          </div>
+
+          <!-- Tier 3: Multi-Location -->
+          <div class="fenestrated-card p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs uppercase tracking-wider" style="color: var(--text-muted);">TIER 03 // ENTERPRISE</span>
+                <span class="slot-pill w-8"></span>
+              </div>
+              <h3 class="text-2xl font-extrabold mt-4">Multi-Location</h3>
+              <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                For regional groups, franchises, and multi-site compliance directors.
+              </p>
+              <div class="my-8 pb-6 swiss-border-b flex items-baseline gap-2">
+                <span class="text-5xl font-extrabold tracking-tight">$249+</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">/ MONTH</span>
+              </div>
+              <ul class="space-y-3.5 text-sm" style="color: var(--text-secondary);">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-sky);"></span>
+                  Unlimited licenses across all locations
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-sky);"></span>
+                  Granular Role-Based Access Control (RBAC)
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: var(--palette-sky);"></span>
+                  Webhook exports &amp; SSO / Passkey enforcement
+                </li>
+              </ul>
+            </div>
+            <button onclick="navigateTo('signup', 'Multi-Location ($249+/mo)')"
+                    class="mt-10 w-full py-3.5 rounded-full text-sm font-bold swiss-border hover:opacity-80"
+                    style="background-color: var(--bg-subtle); color: var(--text-primary);">
+              Configure Multi-Site
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       VIEW 2: EMPTY / PLACEHOLDER LOG IN PAGE
+       ======================================================================== -->
+  <section id="view-login" class="view-panel hidden min-h-[calc(100vh-5rem)] flex flex-col justify-between">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-12 sm:py-20 flex-1 flex flex-col justify-center">
+      
+      <!-- Top Back Navigation -->
+      <div class="max-w-lg mx-auto w-full mb-6 flex items-center justify-between">
+        <button onclick="navigateTo('home')" class="font-mono text-xs uppercase tracking-wider flex items-center gap-2 hover:opacity-70"
+                style="color: var(--text-secondary);">
+          <span>← Return to Frontpage</span>
+        </button>
+        <span class="font-mono text-[11px] px-2.5 py-1 rounded-full"
+              style="background-color: var(--pastel-sky); color: var(--palette-sky);">
+          AUTH // STANDBY
+        </span>
+      </div>
+
+      <!-- Empty / Placeholder Auth Shell -->
+      <div class="max-w-lg mx-auto w-full fenestrated-card fenestrated-cutout-tr p-8 sm:p-12 shadow-sm">
+        
+        <!-- Fenestrated Header Slots -->
+        <div class="flex items-center justify-between pb-6 mb-8 swiss-border-b">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-widest block" style="color: var(--text-muted);">
+              APP.PERMITPULSE.COM
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+              Workspace Log In
+            </h1>
+          </div>
+          <div class="flex gap-1.5">
+            <span class="slot-pill w-8" style="background-color: var(--pastel-emerald);"></span>
+            <span class="slot-pill w-4" style="background-color: var(--pastel-coral);"></span>
+          </div>
+        </div>
+
+        <!-- Intentional Empty State Notice -->
+        <div class="p-5 rounded-2xl mb-8 swiss-border" style="background-color: var(--pastel-neutral);">
+          <div class="flex items-start gap-3">
+            <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background-color: var(--palette-sky);"></span>
+            <div>
+              <p class="font-mono text-xs uppercase font-semibold tracking-wider" style="color: var(--text-primary);">
+                Empty Authentication Scaffold
+              </p>
+              <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                This login route is intentionally unlinked and ready for your identity provider integration (Clerk, Auth0, or Supabase Auth with WebAuthn Passkeys &amp; HttpOnly session cookies).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disabled Wireframe Inputs (Visual Placeholder Only) -->
+        <form onsubmit="handlePlaceholderAuth(event, 'Log In')" class="space-y-4">
+          <div>
+            <label class="font-mono text-[11px] uppercase tracking-wider block mb-2" style="color: var(--text-muted);">
+              Work Email Address
+            </label>
+            <input type="email" disabled placeholder="manager@clinic-domain.com (Endpoint Pending)"
+                   class="w-full px-4 py-3.5 rounded-xl text-sm swiss-border cursor-not-allowed opacity-70"
+                   style="background-color: var(--bg-canvas); color: var(--text-muted);" />
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="font-mono text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">
+                Passkey / MFA Token
+              </label>
+              <span class="font-mono text-[10px]" style="color: var(--text-muted);">WEBAUTHN READY</span>
+            </div>
+            <input type="password" disabled placeholder="••••••••••••••••"
+                   class="w-full px-4 py-3.5 rounded-xl text-sm swiss-border cursor-not-allowed opacity-70"
+                   style="background-color: var(--bg-canvas); color: var(--text-muted);" />
+          </div>
+
+          <button type="submit"
+                  class="w-full mt-4 py-4 rounded-full text-sm font-bold text-white opacity-90 hover:opacity-100 transition-opacity"
+                  style="background-color: var(--palette-emerald);">
+            Authenticate Session (Placeholder)
+          </button>
+        </form>
+
+        <!-- Feedback Toast inside Auth Card -->
+        <div id="auth-toast-login" class="hidden mt-4 p-3.5 rounded-xl text-xs font-mono text-center"
+             style="background-color: var(--pastel-emerald); color: var(--text-primary);">
+          Auth backend not yet connected — route verified.
+        </div>
+
+        <!-- Switch to Sign Up -->
+        <div class="mt-8 pt-6 swiss-border-t flex items-center justify-between text-xs" style="color: var(--text-secondary);">
+          <span>Need a new compliance workspace?</span>
+          <button onclick="navigateTo('signup')" class="font-bold underline" style="color: var(--palette-emerald);">
+            Create Workspace →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       VIEW 3: EMPTY / PLACEHOLDER SIGN UP (CREATE WORKSPACE) PAGE
+       ======================================================================== -->
+  <section id="view-signup" class="view-panel hidden min-h-[calc(100vh-5rem)] flex flex-col justify-between">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-12 sm:py-20 flex-1 flex flex-col justify-center">
+      
+      <!-- Top Back Navigation -->
+      <div class="max-w-lg mx-auto w-full mb-6 flex items-center justify-between">
+        <button onclick="navigateTo('home')" class="font-mono text-xs uppercase tracking-wider flex items-center gap-2 hover:opacity-70"
+                style="color: var(--text-secondary);">
+          <span>← Return to Frontpage</span>
+        </button>
+        <span id="selected-tier-badge" class="font-mono text-[11px] px-2.5 py-1 rounded-full"
+              style="background-color: var(--pastel-emerald); color: var(--palette-emerald);">
+          PROVISIONING // EMPTY
+        </span>
+      </div>
+
+      <!-- Empty / Placeholder Registration Shell -->
+      <div class="max-w-lg mx-auto w-full fenestrated-card fenestrated-cutout-tl p-8 sm:p-12 shadow-sm">
+        
+        <div class="flex items-center justify-between pb-6 mb-8 swiss-border-b">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-widest block" style="color: var(--text-muted);">
+              TENANT ONBOARDING
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+              Initialize Workspace
+            </h1>
+          </div>
+          <div class="flex gap-1.5">
+            <span class="slot-pill w-8" style="background-color: var(--pastel-sky);"></span>
+            <span class="slot-pill w-4" style="background-color: var(--pastel-emerald);"></span>
+          </div>
+        </div>
+
+        <!-- Intentional Empty State Notice -->
+        <div class="p-5 rounded-2xl mb-8 swiss-border" style="background-color: var(--pastel-neutral);">
+          <div class="flex items-start gap-3">
+            <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background-color: var(--palette-emerald);"></span>
+            <div>
+              <p class="font-mono text-xs uppercase font-semibold tracking-wider" style="color: var(--text-primary);">
+                Empty Provisioning Route
+              </p>
+              <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                Registration and Stripe checkout hooks are currently empty placeholders. Connect your PostgreSQL tenant creation webhook here when deploying your backend.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disabled Wireframe Inputs -->
+        <form onsubmit="handlePlaceholderAuth(event, 'Sign Up')" class="space-y-4">
+          <div>
+            <label class="font-mono text-[11px] uppercase tracking-wider block mb-2" style="color: var(--text-muted);">
+              Organization / Practice Name
+            </label>
+            <input type="text" disabled placeholder="e.g., Oakwood Dental Studio (Pending)"
+                   class="w-full px-4 py-3.5 rounded-xl text-sm swiss-border cursor-not-allowed opacity-70"
+                   style="background-color: var(--bg-canvas); color: var(--text-muted);" />
+          </div>
+
+          <div>
+            <label class="font-mono text-[11px] uppercase tracking-wider block mb-2" style="color: var(--text-muted);">
+              Administrator Email
+            </label>
+            <input type="email" disabled placeholder="owner@practice.com (Pending)"
+                   class="w-full px-4 py-3.5 rounded-xl text-sm swiss-border cursor-not-allowed opacity-70"
+                   style="background-color: var(--bg-canvas); color: var(--text-muted);" />
+          </div>
+
+          <button type="submit"
+                  class="w-full mt-4 py-4 rounded-full text-sm font-bold text-white opacity-90 hover:opacity-100 transition-opacity"
+                  style="background-color: var(--palette-emerald);">
+            Provision Tenant (Placeholder)
+          </button>
+        </form>
+
+        <!-- Feedback Toast inside Signup Card -->
+        <div id="auth-toast-signup" class="hidden mt-4 p-3.5 rounded-xl text-xs font-mono text-center"
+             style="background-color: var(--pastel-sky); color: var(--text-primary);">
+          Onboarding endpoint not yet connected — route verified.
+        </div>
+
+        <!-- Switch to Log In -->
+        <div class="mt-8 pt-6 swiss-border-t flex items-center justify-between text-xs" style="color: var(--text-secondary);">
+          <span>Already have an isolated tenant?</span>
+          <button onclick="navigateTo('login')" class="font-bold underline" style="color: var(--palette-sky);">
+            Log In →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PERSISTENT EDITORIAL SWISS FOOTER WITH LIVE PALETTE SWATCHES
+       ======================================================================== -->
+  <footer class="swiss-border-t py-10" style="background-color: var(--bg-surface);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="font-extrabold text-sm tracking-tight">PERMITPULSE</span>
+          <span class="font-mono text-[11px]" style="color: var(--text-muted);">© 2026</span>
+        </div>
+        <p class="font-mono text-[11px] mt-1" style="color: var(--text-muted);">
+          ZERO-TRUST MICRO-COMPLIANCE ARCHITECTURE // HOSTED WEB EDITION
+        </p>
+      </div>
+
+      <!-- Editable Color Palette Swatch Reference Bar -->
+      <div class="flex items-center gap-2">
+        <span class="font-mono text-[10px] uppercase mr-1" style="color: var(--text-muted);">Palette:</span>
+        <span title="#54A463" class="w-4 h-4 rounded-full swiss-border" style="background-color: var(--palette-emerald);"></span>
+        <span title="#D85E4C" class="w-4 h-4 rounded-full swiss-border" style="background-color: var(--palette-coral);"></span>
+        <span title="#E6E6E6" class="w-4 h-4 rounded-full swiss-border" style="background-color: var(--palette-mist);"></span>
+        <span title="#5DA8CB" class="w-4 h-4 rounded-full swiss-border" style="background-color: var(--palette-sky);"></span>
+        <span title="#01110A" class="w-4 h-4 rounded-full swiss-border" style="background-color: var(--palette-obsidian);"></span>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE LOGIC: VIEW ROUTER, DARK MODE, SPECIMEN PREVIEW & CALCULATOR
+       ======================================================================== -->
+  <script>
+    // 1. LIGHT / DARK MODE TOGGLE WITH LOCALSTORAGE PERSISTENCE
+    function initTheme() {
+      const savedTheme = localStorage.getItem('permitpulse-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function toggleTheme() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isCurrentlyDark);
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const sunIcon = document.getElementById('icon-sun');
+      const moonIcon = document.getElementById('icon-moon');
+      const label = document.getElementById('theme-label');
+
+      if (isDark) {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        label.textContent = 'Dark';
+        localStorage.setItem('permitpulse-theme', 'dark');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        label.textContent = 'Light';
+        localStorage.setItem('permitpulse-theme', 'light');
+      }
+    }
+
+    // 2. SINGLE-PAGE VIEW ROUTER (HOME / LOGIN / SIGNUP)
+    function navigateTo(viewName, extraParam = null) {
+      const views = ['home', 'login', 'signup'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) {
+          if (v === viewName) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // Show/Hide desktop section anchor links depending on active view
+      const navLinks = document.getElementById('desktop-nav-links');
+      if (navLinks) {
+        navLinks.style.visibility = viewName === 'home' ? 'visible' : 'hidden';
+      }
+
+      // If navigating to signup with a selected pricing tier, display badge
+      if (viewName === 'signup' && extraParam) {
+        const badge = document.getElementById('selected-tier-badge');
+        if (badge) badge.textContent = `TIER: ${extraParam.toUpperCase()}`;
+      }
+
+      // Scroll smoothly to top or specific anchor
+      if (viewName === 'home' && extraParam) {
+        setTimeout(() => {
+          const target = document.getElementById(extraParam);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Placeholder Auth Submit Handler
+    function handlePlaceholderAuth(event, mode) {
+      event.preventDefault();
+      const toastId = mode === 'Log In' ? 'auth-toast-login' : 'auth-toast-signup';
+      const toast = document.getElementById(toastId);
+      if (toast) {
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3500);
+      }
+    }
+
+    // 3. HERO SPECIMEN PREVIEW DATA (DENTAL / SALON / FOOD)
+    const specimenData = {
+      dental: {
+        score: '98.4% VERIFIED',
+        items: [
+          { title: 'State Dental Board — Dr. M. Chen', code: 'LIC #DDS-88412', status: '88 DAYS', color: 'var(--palette-emerald)', bg: 'var(--pastel-emerald)' },
+          { title: 'Radiology & X-Ray Facility Permit', code: 'RAD-2026-09', status: 'VERIFIED', color: 'var(--palette-sky)', bg: 'var(--pastel-sky)' },
+          { title: 'OSHA Bloodborne Pathogens Cert', code: 'STAFF-GROUP-A', status: '24 DAYS', color: 'var(--palette-coral)', bg: 'var(--pastel-coral)' }
+        ]
+      },
+      salon: {
+        score: '96.0% VERIFIED',
+        items: [
+          { title: 'Master Cosmetology — A. Vance', code: 'COS-44109', status: '112 DAYS', color: 'var(--palette-emerald)', bg: 'var(--pastel-emerald)' },
+          { title: 'State Board Establishment License', code: 'EST-99021', status: 'VERIFIED', color: 'var(--palette-sky)', bg: 'var(--pastel-sky)' },
+          { title: 'Autoclave & Sanitation Audit Log', code: 'LOG-Q4-26', status: '19 DAYS', color: 'var(--palette-coral)', bg: 'var(--pastel-coral)' }
+        ]
+      },
+      food: {
+        score: '94.2% VERIFIED',
+        items: [
+          { title: 'County Mobile Food Unit Commissary', code: 'MFU-3091', status: '64 DAYS', color: 'var(--palette-emerald)', bg: 'var(--pastel-emerald)' },
+          { title: 'ServSafe Food Protection Manager', code: 'CERT-77120', status: 'VERIFIED', color: 'var(--palette-sky)', bg: 'var(--pastel-sky)' },
+          { title: 'Fire Marshal Propane & Hood Cert', code: 'FD-INS-14', status: '14 DAYS', color: 'var(--palette-coral)', bg: 'var(--pastel-coral)' }
+        ]
+      }
+    };
+
+    function switchSpecimen(type) {
+      const types = ['dental', 'salon', 'food'];
+      types.forEach(t => {
+        const btn = document.getElementById(`spec-btn-${t}`);
+        if (t === type) {
+          btn.style.backgroundColor = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-primary)';
+          btn.style.fontWeight = '600';
+          btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.06)';
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+          btn.style.fontWeight = '500';
+          btn.style.boxShadow = 'none';
+        }
+      });
+
+      const data = specimenData[type];
+      document.getElementById('specimen-score').textContent = data.score;
+      const listEl = document.getElementById('specimen-list');
+      listEl.innerHTML = data.items.map(item => `
+        <div class="p-4 rounded-2xl swiss-border flex items-center justify-between gap-3" style="background-color: var(--bg-canvas);">
+          <div class="min-w-0">
+            <p class="font-bold text-sm truncate">${item.title}</p>
+            <span class="font-mono text-[11px] block mt-0.5" style="color: var(--text-muted);">${item.code}</span>
+          </div>
+          <span class="font-mono text-[11px] font-semibold px-3 py-1 rounded-full shrink-0"
+                style="background-color: ${item.bg}; color: ${item.color};">
+            ${item.status}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // 4. INTERACTIVE RISK CALCULATOR LOGIC
+    let currentCalcVertical = 'dental';
+    const verticalMultipliers = {
+      dental: { baseFine: 450, permitFine: 380, note: 'Based on average state dental board late penalties, X-ray permit lapses, and forced chair downtime.' },
+      salon:  { baseFine: 275, permitFine: 250, note: 'Based on state cosmetology board booth citations, sanitation re-inspection fees, and station closures.' },
+      food:   { baseFine: 320, permitFine: 490, note: 'Based on municipal health department permit suspensions, commissary lapses, and lost event weekends.' }
+    };
+
+    function setCalcVertical(vertical) {
+      currentCalcVertical = vertical;
+      ['dental', 'salon', 'food'].forEach(v => {
+        const btn = document.getElementById(`calc-v-${v}`);
+        const tag = btn.querySelector('span');
+        if (v === vertical) {
+          btn.style.backgroundColor = 'var(--pastel-emerald)';
+          btn.style.borderColor = 'var(--palette-emerald)';
+          tag.style.color = 'var(--palette-emerald)';
+        } else {
+          btn.style.backgroundColor = 'var(--bg-canvas)';
+          btn.style.borderColor = 'var(--border-hairline)';
+          tag.style.color = 'var(--text-muted)';
+        }
+      });
+      updateCalculator();
+    }
+
+    function updateCalculator() {
+      const staff = parseInt(document.getElementById('staff-slider').value, 10);
+      const permits = parseInt(document.getElementById('permit-slider').value, 10);
+
+      document.getElementById('staff-count-display').textContent = `${staff} ${staff === 1 ? 'Staff' : 'Staff'}`;
+      document.getElementById('permit-count-display').textContent = `${permits} ${permits === 1 ? 'Permit' : 'Permits'}`;
+
+      const mult = verticalMultipliers[currentCalcVertical];
+      const estimatedFine = (staff * mult.baseFine) + (permits * mult.permitFine);
+      const hoursSaved = Math.round((staff * 4.5) + (permits * 3));
+
+      let recommendedTier = 'Solo ($49/mo)';
+      if (staff + permits > 45) {
+        recommendedTier = 'Multi-Location';
+      } else if (staff + permits > 10) {
+        recommendedTier = 'Multi-Staff';
+      }
+
+      document.getElementById('calc-fine-output').textContent = `$${estimatedFine.toLocaleString()}`;
+      document.getElementById('calc-fine-note').textContent = mult.note;
+      document.getElementById('calc-hours-output').textContent = `${hoursSaved} hrs/yr`;
+      document.getElementById('calc-tier-output').textContent = recommendedTier;
+    }
+
+    // Initialize Page State on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      switchSpecimen('dental');
+      updateCalculator();
+    });
+  </script>
+</body>
+</html>
